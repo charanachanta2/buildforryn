@@ -102,13 +102,15 @@ footer a{color:var(--fg)}
 <footer><a href="https://charan-ryn.vercel.app">← RYN</a> · © 2026 Charan Achanta · <a href="mailto:charanachanta2@gmail.com">charanachanta2@gmail.com</a></footer>
 <script>
 const $=id=>document.getElementById(id);document.documentElement.style.setProperty('--c','#93c5fd');document.title='Submit an extension · RYN';
-const FORM={email:"charanachanta2@gmail.com"}; /* messages are emailed here via FormSubmit */
+const FORM={email:"charanachanta2@gmail.com",key:"ee24c21c-c792-498c-8684-b1d0f2da3276"}; /* optional: paste a free Web3Forms access key in key to use Web3Forms instead of FormSubmit */ /* messages are emailed here via FormSubmit */
 async function mail(subject,fields,files){
- const fd=new FormData();fd.append('_subject',subject);fd.append('_template','table');fd.append('_captcha','false');
+ const fd=new FormData();
+ if(FORM.key){fd.append('access_key',FORM.key);fd.append('subject',subject);fd.append('from_name','Charan Apps website')}else{fd.append('_subject',subject);fd.append('_template','table');fd.append('_captcha','false')}
  Object.entries(fields).forEach(([k,v])=>{if(v!==undefined&&v!=='')fd.append(k,v)});
  (files||[]).forEach(f=>fd.append('attachment',f));
- const r=await fetch('https://formsubmit.co/ajax/'+FORM.email,{method:'POST',headers:{Accept:'application/json'},body:fd});
- const j=await r.json();if(!(j.success===true||j.success==='true'))throw new Error(j.message||'send failed')}
+ const r=await fetch(FORM.key?'https://api.web3forms.com/submit':'https://formsubmit.co/ajax/'+FORM.email,{method:'POST',headers:{Accept:'application/json'},body:fd});
+ let j={};try{j=await r.json()}catch(x){}
+ if(!(j.success===true||j.success==='true'))throw new Error(j.message||('server replied '+r.status))}
 const st=$('status'),btn=$('send');function msg(t,c){st.textContent=t;st.className=c||''}
 $('f').addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
  if(!d.name.trim()||!/^\S+@\S+\.\S+$/.test(d.email)||!d.ext.trim()||!/^https?:\/\//.test(d.url)||d.message.trim().length<10){msg('Please fill name, email, extension name, a valid link and a description.','err');return}
@@ -116,7 +118,7 @@ $('f').addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.f
  if(d.botcheck)return;btn.disabled=true;msg('Sending…');
  try{delete d.botcheck;await mail(`[RYN extension] ${d.ext} from ${d.name}`,d);
  msg('Thanks! Your extension is submitted. I will reply by email.','ok');ev.target.reset()}
- catch(e){msg('Could not send. Please email charanachanta2@gmail.com directly.','err')}btn.disabled=false});
+ catch(e){msg('Could not send: '+(e.message||e)+'. Please email charanachanta2@gmail.com directly.','err')}btn.disabled=false});
 const rules=[['Your name',d=>d.name.trim()],['Valid email',d=>/^\S+@\S+\.\S+$/.test(d.email)],['Extension name',d=>d.ext.trim()],['Repo or download link',d=>/^https?:\/\//.test(d.url)],['Description (10+ characters)',d=>d.message.trim().length>=10],['Confirmation ticked',()=>$('ok').checked]];
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function upd(){const d=Object.fromEntries(new FormData($('f')));
