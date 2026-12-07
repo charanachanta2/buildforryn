@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--fg:#0e0e10;--mute:#6b6b76;--line:#0e0e10;--dot:#c9c9d1;--hot:#2563eb;--card:#ffffff;--ok:#16a34a;--bad:#dc2626;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0b0d;--fg:#f4f4f6;--mute:#9a9aa6;--line:#f4f4f6;--dot:#3a3a44;--hot:#60a5fa;--card:#0b0b0d;--ok:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b0b0d;--fg:#f4f4f6;--mute:#9a9aa6;--line:#f4f4f6;--dot:#3a3a44;--hot:#60a5fa;--card:#0b0b0d;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:'Space Grotesk',system-ui,sans-serif;overflow-x:hidden}
+#dots{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+main,nav,footer{position:relative;z-index:1}
+nav{position:sticky;top:env(safe-area-inset-top,0px);display:flex;justify-content:space-between;align-items:center;padding:12px 5vw;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);z-index:5;border-bottom:1px solid color-mix(in srgb,var(--line) 12%,transparent)}
+.logo{font-weight:700;display:flex;gap:10px;align-items:center;color:var(--fg);text-decoration:none}
+.logo i{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--c);border:1.5px solid var(--line);font-style:normal}
+nav .links{display:flex;align-items:center;gap:18px}
+nav a.l{color:var(--mute);text-decoration:none;font-size:14px}nav a.l:hover{color:var(--fg)}
+#theme{width:38px;height:38px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font-size:17px;cursor:pointer;box-shadow:2px 2px 0 var(--line)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:12px;font:600 15px 'Space Grotesk',sans-serif;text-decoration:none;border:1.5px solid var(--line);color:var(--fg);background:var(--bg);box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s;cursor:pointer;margin:4px}
+.btn:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.btn.main{background:var(--hot);color:#fff}
+.btn:disabled{opacity:.6;cursor:wait}
+header{min-height:80vh;display:grid;place-items:center;text-align:center;padding:8vh 5vw}
+.ico{width:110px;height:110px;margin:0 auto 24px;border-radius:30px;display:grid;place-items:center;font-size:56px;background:var(--c);border:1.5px solid var(--line);box-shadow:8px 8px 0 var(--line);animation:bob 4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+h1{font-size:clamp(2.6rem,9vw,6.5rem);line-height:.95;letter-spacing:-.055em;margin:0 0 18px}
+header p{max-width:600px;margin:0 auto 28px;color:var(--mute);font-size:1.15rem}
+.meta{margin-top:18px;font-size:13px;color:var(--mute)}
+section{padding:10vh 5vw}
+h2{font-size:clamp(2rem,5vw,3.2rem);letter-spacing:-.045em;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 40px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}
+.feat{border:1.5px solid var(--line);background:var(--card);border-radius:20px;padding:26px;box-shadow:6px 6px 0 var(--c)}
+.feat b{font-size:2rem;display:block;margin-bottom:8px}
+.feat h3{margin:0 0 6px;font-size:1.25rem}.feat p{margin:0;color:var(--mute)}
+.shots{display:flex;gap:24px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 6px 26px}
+.shot{flex:0 0 min(84%,640px);scroll-snap-align:center;border:1.5px solid var(--line);border-radius:14px;background:var(--card);box-shadow:6px 6px 0 var(--line);overflow:hidden;cursor:zoom-in;margin:0}
+.bar{display:flex;gap:6px;padding:10px 12px;border-bottom:1.5px solid var(--line)}
+.bar span{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--line)}
+.shot img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.ph{display:none;aspect-ratio:16/10;place-items:center;color:var(--mute);background:repeating-linear-gradient(45deg,transparent 0 12px,color-mix(in srgb,var(--line) 6%,transparent) 12px 24px)}
+.shot.miss .ph{display:grid}
+#lb{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:20;padding:5vw;cursor:zoom-out}
+#lb.on{display:grid}#lb .shot{flex:none;width:min(1100px,100%);cursor:zoom-out}
+.req{display:flex;flex-wrap:wrap;gap:10px}
+.req span{border:1.5px solid var(--line);padding:8px 16px;border-radius:99px;font-size:14px}
+.formbox{max-width:680px;border:1.5px solid var(--line);background:var(--card);border-radius:24px;padding:32px;box-shadow:8px 8px 0 var(--c)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:560px){.two{grid-template-columns:1fr}}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+input,select,textarea{width:100%;font:400 15px 'Space Grotesk',sans-serif;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);margin-bottom:16px}
+input:focus,select:focus,textarea:focus{outline:3px solid color-mix(in srgb,var(--hot) 45%,transparent);outline-offset:1px}
+textarea{min-height:130px;resize:vertical}
+.hp{position:absolute;left:-9999px}
+#status{margin-top:16px;font-weight:600;min-height:1.4em}
+#status.ok{color:var(--ok)}#status.err{color:var(--bad)}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
+footer{text-align:center;padding:46px 5vw 70px;color:var(--mute);font-size:14px;border-top:1.5px solid var(--line);background:var(--bg)}
+footer a{color:var(--fg)}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .7s,transform .7s}.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.reveal{opacity:1;transform:none}}
+
+
+.about{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:start}
+@media(max-width:860px){.about,.split{grid-template-columns:1fr!important}}
+.about p{color:var(--mute);line-height:1.6;margin:0 0 14px}.about p b{color:var(--fg)}
+.about ul{margin:0 0 14px;padding-left:20px;color:var(--mute);line-height:1.7}
+.about h3{margin:18px 0 8px;font-size:1.2rem}
+.tech{display:flex;flex-wrap:wrap;gap:8px}.tech span{border:1.5px solid var(--line);padding:5px 12px;border-radius:99px;font-size:13px}
+.split{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:start;max-width:1200px}
+.split .formbox{max-width:none}.review{position:sticky;top:90px}
+.review h3{margin:0 0 10px;font-size:1.15rem}.review ul,.review ol{list-style:none;margin:0 0 20px;padding:0}
+.review li{padding:5px 0;color:var(--mute);font-size:14px}.review li.y{color:var(--ok);font-weight:600}
+.review ol{counter-reset:s}.review ol li{counter-increment:s}.review ol li:before{content:counter(s)'. ';font-weight:700;color:var(--hot)}
+#pv{border:1.5px dashed var(--line);border-radius:14px;padding:14px;margin:0 0 20px;font-size:14px;min-height:60px}
+#pv b{display:block;font-size:1.1rem;margin-bottom:6px}#pv div{color:var(--mute);margin:2px 0;word-break:break-all}
+</style></head><body><canvas id="dots"></canvas>
+<nav><a class="logo" href="./"><i>💻</i><span>RYN</span></a><div class="links"><a class="l" href="./">← RYN</a><a class="l" href="#guide">Guidelines</a><a class="l" href="#submit">Submit</a><button id="theme" aria-label="Toggle light or dark mode">🌙</button></div></nav>
+<main><header style="min-height:60vh"><div><div class="ico">🧩</div><h1>Build for RYN.</h1><p>Made an extension for the RYN IDE? Submit it here. Approved extensions can be installed and used right inside RYN.</p><a class="btn main" href="#submit">Submit an extension ↓</a></div></header>
+<section id="guide"><h2>Before you submit.</h2><p class="sub">A quick checklist so review is fast.</p><div class="feats">
+<div class="feat reveal"><b>1</b><h3>Package it</h3><p>Share a public repo or a download link to the extension files.</p></div>
+<div class="feat reveal"><b>2</b><h3>Be clear</h3><p>Say what it does and which permissions (files, terminal, network) it needs.</p></div>
+<div class="feat reveal"><b>3</b><h3>Stay safe</h3><p>No hidden network calls, tracking or obfuscated code. Everything is reviewed.</p></div>
+<div class="feat reveal"><b>4</b><h3>Get listed</h3><p>You will get an email once it is approved or if changes are needed.</p></div></div></section>
+<section id="submit"><h2>Submit an extension.</h2><p class="sub">I will review it and reply by email.</p>
+<div class="split"><div class="formbox reveal"><form id="f" novalidate>
+<div class="two"><div><label for="n">Your name</label><input id="n" name="name" required></div><div><label for="e">Your email</label><input id="e" name="email" type="email" required></div></div>
+<div class="two"><div><label for="x">Extension name</label><input id="x" name="ext" required></div><div><label for="v">Version</label><input id="v" name="version" placeholder="1.0.0"></div></div>
+<div class="two"><div><label for="t">Type</label><select id="t" name="type"><option>Theme</option><option>Language support</option><option>Snippets</option><option>Tool / command</option><option>AI / MCP tool</option><option>Other</option></select></div><div><label for="l">License</label><input id="l" name="license" placeholder="e.g. MIT"></div></div>
+<label for="u">Repo or download link</label><input id="u" name="url" type="url" required placeholder="https://github.com/you/extension">
+<label for="p">Permissions it needs</label><input id="p" name="perms" placeholder="e.g. read files, run terminal commands, network">
+<label for="m">Description</label><textarea id="m" name="message" required placeholder="What does it do and how is it used in RYN?"></textarea>
+<label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="ok" style="width:auto;margin:3px 0 0">I confirm this is my work (or I have permission) and it has no malicious code.</label><br>
+<input class="hp" type="checkbox" name="botcheck" id="bc" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button class="btn main" id="send" type="submit">Submit extension →</button><div id="status" role="status" aria-live="polite"></div></form></div>
+<aside class="formbox review reveal"><h3>Review your submission</h3><ul id="chk"></ul><div id="pv"></div>
+<h3>What happens next</h3><ol><li>I check the link, permissions and description.</li><li>I may email you with questions or changes.</li><li>Approved extensions are listed for use in RYN.</li></ol></aside></div></section></main>
+<footer><a href="https://charan-ryn.vercel.app">← RYN</a> · © 2026 Charan Achanta · <a href="mailto:charanachanta2@gmail.com">charanachanta2@gmail.com</a></footer>
+<script>
+const $=id=>document.getElementById(id);document.documentElement.style.setProperty('--c','#93c5fd');document.title='Submit an extension · RYN';
+const FORM={email:"charanachanta2@gmail.com"}; /* messages are emailed here via FormSubmit */
+async function mail(subject,fields,files){
+ const fd=new FormData();fd.append('_subject',subject);fd.append('_template','table');fd.append('_captcha','false');
+ Object.entries(fields).forEach(([k,v])=>{if(v!==undefined&&v!=='')fd.append(k,v)});
+ (files||[]).forEach(f=>fd.append('attachment',f));
+ const r=await fetch('https://formsubmit.co/ajax/'+FORM.email,{method:'POST',headers:{Accept:'application/json'},body:fd});
+ const j=await r.json();if(!(j.success===true||j.success==='true'))throw new Error(j.message||'send failed')}
+const st=$('status'),btn=$('send');function msg(t,c){st.textContent=t;st.className=c||''}
+$('f').addEventListener('submit',async ev=>{ev.preventDefault();const d=Object.fromEntries(new FormData(ev.target));
+ if(!d.name.trim()||!/^\S+@\S+\.\S+$/.test(d.email)||!d.ext.trim()||!/^https?:\/\//.test(d.url)||d.message.trim().length<10){msg('Please fill name, email, extension name, a valid link and a description.','err');return}
+ if(!$('ok').checked){msg('Please tick the confirmation box.','err');return}
+ if(d.botcheck)return;btn.disabled=true;msg('Sending…');
+ try{delete d.botcheck;await mail(`[RYN extension] ${d.ext} from ${d.name}`,d);
+ msg('Thanks! Your extension is submitted. I will reply by email.','ok');ev.target.reset()}
+ catch(e){msg('Could not send. Please email charanachanta2@gmail.com directly.','err')}btn.disabled=false});
+const rules=[['Your name',d=>d.name.trim()],['Valid email',d=>/^\S+@\S+\.\S+$/.test(d.email)],['Extension name',d=>d.ext.trim()],['Repo or download link',d=>/^https?:\/\//.test(d.url)],['Description (10+ characters)',d=>d.message.trim().length>=10],['Confirmation ticked',()=>$('ok').checked]];
+const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function upd(){const d=Object.fromEntries(new FormData($('f')));
+ $('chk').innerHTML=rules.map(r=>{const y=r[1](d);return `<li class="${y?'y':''}">${y?'✓':'○'} ${r[0]}</li>`}).join('');
+ $('pv').innerHTML=`<b>${esc(d.ext)||'Extension name'} <small style="font-weight:400">${esc(d.version)}</small></b><div>${esc(d.type)}${d.license?' · '+esc(d.license):''}</div><div>By ${esc(d.name)||'you'}</div>${d.url?'<div>'+esc(d.url)+'</div>':''}${d.perms?'<div>Permissions: '+esc(d.perms)+'</div>':''}${d.message?'<div>'+esc(d.message.slice(0,160))+'</div>':''}`}
+['input','change'].forEach(e=>$('f').addEventListener(e,upd));$('f').addEventListener('reset',()=>setTimeout(upd));upd();
+/* interactive dots */
+const cv=$('dots'),ctx=cv.getContext('2d'),GAP=30,R=140;
+let W,H,dots=[],mx=-999,my=-999,waves=[],dpr=Math.min(devicePixelRatio||1,2);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function build(){W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);dots=[];
+ for(let x=GAP/2;x<W;x+=GAP)for(let y=GAP/2;y<H;y+=GAP)dots.push({x,y,ox:0,oy:0})}
+addEventListener('resize',build);build();
+addEventListener('pointermove',e=>{mx=e.clientX;my=e.clientY});
+addEventListener('pointerdown',e=>waves.push({x:e.clientX,y:e.clientY,t:0}));
+document.addEventListener('pointerleave',()=>{mx=my=-999});
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+(function draw(){
+ ctx.clearRect(0,0,W,H);const base=css('--dot'),hot=css('--hot');
+ waves.forEach(w=>w.t+=9);waves=waves.filter(w=>w.t<700);
+ for(const d of dots){
+  let tx=0,ty=0,s=1.6,near=0;
+  if(!still){
+   const dx=d.x-mx,dy=d.y-my,dist=Math.hypot(dx,dy);
+   if(dist<R){const f=1-dist/R;near=f;tx+=dx/(dist||1)*f*26;ty+=dy/(dist||1)*f*26;s+=f*3.4}
+   for(const w of waves){const wd=Math.hypot(d.x-w.x,d.y-w.y),dd=wd-w.t;
+    if(Math.abs(dd)<50){const f=1-Math.abs(dd)/50,k=f*(1-w.t/700)*22;tx+=(d.x-w.x)/(wd||1)*k;ty+=(d.y-w.y)/(wd||1)*k;s+=f*2;near=Math.max(near,f*.8)}}
+  }
+  d.ox+=(tx-d.ox)*.18;d.oy+=(ty-d.oy)*.18;
+  ctx.beginPath();ctx.fillStyle=near>.05?hot:base;ctx.globalAlpha=near>.05?.4+near*.6:1;
+  ctx.arc(d.x+d.ox,d.y+d.oy,s,0,6.283);ctx.fill();
+ }
+ ctx.globalAlpha=1;requestAnimationFrame(draw)})();
+
+/* theme toggle + reveal */
+const tb=$('theme'),mq=matchMedia('(prefers-color-scheme:dark)');
+const cur=()=>document.documentElement.dataset.theme||(mq.matches?'dark':'light');
+function setTheme(t,save){document.documentElement.dataset.theme=t;tb.textContent=t==='dark'?'☀️':'🌙';if(save){try{localStorage.setItem('theme',t)}catch(e){}}}
+let sv=null;try{sv=localStorage.getItem('theme')}catch(e){}
+setTheme(sv==='dark'||sv==='light'?sv:cur(),false);
+tb.onclick=()=>setTheme(cur()==='dark'?'light':'dark',true);
+const io=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('in')),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
